@@ -9,4 +9,5 @@ export interface SuggestedTask {
   estimatedMinutes: number;
   priority: number;
   selected?: boolean;
+  approvedPlanItemId?: string | null;
 }

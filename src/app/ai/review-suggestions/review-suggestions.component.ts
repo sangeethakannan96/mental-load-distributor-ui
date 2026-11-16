@@ -42,9 +42,7 @@ constructor(
   }
 }
 
-refineSuggestions(){
 
-}
 
 createTasks() {
 
@@ -85,6 +83,75 @@ createTasks() {
       ]);
     });
 }
+
+
+
+refineSuggestions() {
+  const instructions = this.refinementInstructions.trim();
+
+  if (!instructions) {
+    this.notificationService.error(
+      'Please enter what you would like to change.'
+    );
+    return;
+  }
+
+  if (this.suggestions.length === 0) {
+    this.notificationService.error('No suggestions available to refine.');
+    return;
+  }
+
+  this.isRefining = true;
+
+  this.aiService
+    .refineSuggestions(this.suggestions, instructions)
+    .subscribe({
+      next: (refinedSuggestions) => {
+        if (!refinedSuggestions || refinedSuggestions.length === 0) {
+          this.notificationService.error(
+            'AI returned no suggestions. Your existing suggestions are unchanged.'
+          );
+          return;
+        }
+
+        // Preserve the user's selection for existing suggestions.
+        const selectionById = new Map(
+          this.suggestions
+            .filter(s => s.approvedPlanItemId)
+            .map(s => [s.approvedPlanItemId, s.selected])
+        );
+
+        this.suggestions = refinedSuggestions.map(suggestion => ({
+          ...suggestion,
+          selected: suggestion.approvedPlanItemId
+            ? selectionById.get(suggestion.approvedPlanItemId) ?? true
+            : true
+        }));
+
+        sessionStorage.setItem(
+          'suggestions',
+          JSON.stringify(this.suggestions)
+        );
+
+        this.refinementInstructions = '';
+        this.notificationService.success(
+          'Suggestions refined successfully. Review them before approving.'
+        );
+      },
+      error: (error) => {
+        console.error('Error refining suggestions:', error);
+        this.notificationService.error(
+          'Unable to refine suggestions. Please try again.'
+        );
+      },
+      complete: () => {
+        this.isRefining = false;
+      }
+    });
+}
+
+
+
 
 private formatDate(date: any): string | null {
 

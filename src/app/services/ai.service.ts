@@ -108,6 +108,34 @@ getApprovedPlan() {
 }
 
 
+deleteApprovedPlanItem(itemId: string) {
+  return this.http.delete(
+    `${this.apiUrl}/approved-plan/items/${itemId}`
+  );
+}
+
+
+
+updateApprovedPlanItem(itemId: string, request: any) {
+  return this.http.put(
+    `${this.apiUrl}/approved-plan/items/${itemId}`,
+    request
+  );
+}
+
+
+refineSuggestions(
+  suggestions: SuggestedTask[],
+  refinementInstructions: string
+) {
+  return this.http.post<SuggestedTask[]>(
+    `${this.apiUrl}/refine-suggestions`,
+    {
+      suggestions,
+      refinementInstructions
+    }
+  );
+}
 
   
 }

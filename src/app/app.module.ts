@@ -79,6 +79,7 @@ import { TaskReviewComponent } from './shared/task-review/task-review.component'
 import { ReassignDialogComponent } from './shared/reassign-dialog/reassign-dialog.component';
 import { PostponeDialogComponent } from './shared/postpone-dialog/postpone-dialog.component';
 import { ApprovedPlanComponent } from './family/approved-plan/approved-plan.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 
 @NgModule({
@@ -138,7 +139,8 @@ import { ApprovedPlanComponent } from './family/approved-plan/approved-plan.comp
     MatExpansionModule,
     MatDividerModule,
     MatTableModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    MatProgressSpinnerModule
   ],
 
   providers: [

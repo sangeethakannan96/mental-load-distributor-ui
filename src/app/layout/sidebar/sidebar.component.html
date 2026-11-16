@@ -26,26 +26,42 @@
     </div>
   </div>
 
-  <div class="sidebar-group">
-    <div class="sidebar-group-header" (click)="toggleFamilyGroup()">
-      <mat-icon>family_restroom</mat-icon>
-      <span>Family</span>
-      <span class="sidebar-group-spacer"></span>
-      <mat-icon>{{ familyExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
-    </div>
-
-    <div class="sidebar-subitem" *ngIf="familyExpanded">
-      <a mat-list-item routerLink="/family" routerLinkActive="active">
-        <span>Family</span>
-      </a>
-    </div>
-
-    <div class="sidebar-subitem" *ngIf="familyExpanded">
-      <a mat-list-item routerLink="/household-profile" routerLinkActive="active">
-        <span>Household Profile</span>
-      </a>
-    </div>
+  
+<div class="sidebar-group">
+  <div class="sidebar-group-header" (click)="toggleFamilyGroup()">
+    <mat-icon>family_restroom</mat-icon>
+    <span>Family</span>
+    <span class="sidebar-group-spacer"></span>
+    <mat-icon>
+      {{ familyExpanded ? 'expand_less' : 'expand_more' }}
+    </mat-icon>
   </div>
+
+  <div class="sidebar-subitem" *ngIf="familyExpanded">
+    <a mat-list-item
+       routerLink="/family"
+       routerLinkActive="active">
+      <span>Family</span>
+    </a>
+  </div>
+
+  <div class="sidebar-subitem" *ngIf="familyExpanded">
+    <a mat-list-item
+       routerLink="/household-profile"
+       routerLinkActive="active">
+      <span>Household Profile</span>
+    </a>
+  </div>
+
+  <div class="sidebar-subitem" *ngIf="familyExpanded">
+    <a mat-list-item
+       routerLink="/approved-plan"
+       routerLinkActive="active">
+      <mat-icon>assignment_turned_in</mat-icon>
+      <span>Approved Plan</span>
+    </a>
+  </div>
+</div>
 
   <mat-list-item routerLink="/insights">
     <mat-icon>analytics</mat-icon>
