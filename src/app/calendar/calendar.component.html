@@ -1,0 +1,87 @@
+<section class="calendar-page">
+  <div class="page-heading">
+    <div>
+      <h1>Calendar</h1>
+      <p>See your household tasks by due date</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/create-task">
+      <mat-icon>add</mat-icon> New task
+    </a>
+  </div>
+
+  <div class="calendar-toolbar">
+    <div class="date-navigation">
+      <button mat-stroked-button (click)="calendar?.getApi()?.today()">Today</button>
+      <button mat-icon-button aria-label="Previous period" (click)="calendar?.getApi()?.prev()">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button mat-icon-button aria-label="Next period" (click)="calendar?.getApi()?.next()">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <h2 aria-live="polite">{{ title }}</h2>
+    </div>
+    <div class="calendar-filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Tasks</mat-label>
+        <mat-select [value]="filter" (selectionChange)="setFilter($event.value)">
+          <mat-option value="active">Active</mat-option>
+          <mat-option value="all">All tasks</mat-option>
+          <mat-option value="completed">Completed</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Assignee</mat-label>
+        <mat-select [value]="selectedAssignee" [disabled]="loadingMembers || !!membersError"
+                    (selectionChange)="setAssignee($event.value)">
+          <mat-option value="">Everyone</mat-option>
+          <mat-option *ngFor="let member of members" [value]="member.id">{{ member.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>View</mat-label>
+        <mat-select [value]="calendar?.getApi()?.view?.type || 'timeGridWeek'" (selectionChange)="changeView($event.value)">
+          <mat-option value="timeGridDay">Day</mat-option>
+          <mat-option value="timeGridWeek">Week</mat-option>
+          <mat-option value="dayGridMonth">Month</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <p class="hint">Tasks appear as all-day entries on their due date. Dates cannot be changed here.</p>
+  <p class="notice" *ngIf="loading" role="status">Loading tasks...</p>
+  <div class="notice error" *ngIf="error" role="alert">
+    {{ error }} <button mat-button color="primary" (click)="loadTasks()">Retry</button>
+  </div>
+  <div class="notice error" *ngIf="membersError" role="alert">
+    {{ membersError }} <button mat-button color="primary" (click)="loadMembers()">Retry</button>
+  </div>
+  <p class="notice error" *ngIf="invalidDateCount" role="status">
+    {{ invalidDateCount }} task(s) could not be displayed because their due dates are invalid.
+  </p>
+
+  <div class="calendar-content">
+    <div class="calendar-grid">
+      <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+    </div>
+    <aside class="task-details" *ngIf="selectedTask as task" aria-label="Task details">
+      <div class="details-heading">
+        <h2>Task details</h2>
+        <button mat-icon-button aria-label="Close task details" (click)="selectedTask = null">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <h3>{{ task.title }}</h3>
+      <p *ngIf="task.description">{{ task.description }}</p>
+      <dl>
+        <dt>Due date</dt><dd>{{ task.dueDate?.substring(0, 10) }}</dd>
+        <dt>Status</dt><dd>{{ statusLabel(task.status) }}</dd>
+        <dt>Assigned to</dt><dd>{{ task.assignedTo?.name || 'Unassigned' }}</dd>
+        <ng-container *ngIf="task.estimatedMinutes">
+          <dt>Estimated time</dt><dd>{{ task.estimatedMinutes }} minutes</dd>
+        </ng-container>
+      </dl>
+      <a mat-stroked-button color="primary" [routerLink]="['/tasks', task.id]">Open task</a>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,40 @@
+:host { display: block; }
+.calendar-page { color: #242424; }
+.page-heading, .calendar-toolbar, .date-navigation, .calendar-filters, .details-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page-heading, .calendar-toolbar, .details-heading { justify-content: space-between; }
+.page-heading { margin-bottom: 20px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 26px; font-weight: 600; }
+.page-heading p, .hint { color: #616161; margin-top: 6px; }
+.calendar-toolbar { flex-wrap: wrap; gap: 16px; }
+.calendar-filters { flex-wrap: wrap; }
+.date-navigation h2 { font-size: 18px; font-weight: 600; }
+.calendar-filters mat-form-field { width: 140px; }
+.hint, .notice { font-size: 13px; margin: 14px 0; }
+.error { color: #a4262c; }
+.calendar-content { display: flex; gap: 18px; align-items: flex-start; }
+.calendar-grid { flex: 1; min-width: 0; overflow-x: auto; }
+.calendar-grid full-calendar { display: block; min-width: 600px; }
+.task-details { width: 260px; flex-shrink: 0; background: #f7f7fa; border: 1px solid #e4e4eb; border-radius: 8px; padding: 16px; box-sizing: border-box; }
+.task-details h2 { font-size: 16px; font-weight: 600; }
+.task-details h3 { margin: 16px 0 8px; font-size: 18px; overflow-wrap: anywhere; }
+.task-details p { white-space: pre-wrap; overflow-wrap: anywhere; }
+dt { color: #616161; font-size: 12px; margin-top: 14px; }
+dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.task-details a { margin-top: 20px; }
+:host ::ng-deep .fc { --fc-border-color: #e4e4eb; --fc-today-bg-color: #f1f0fa; font-size: 13px; }
+:host ::ng-deep .fc .fc-col-header-cell-cushion { color: #424242; padding: 12px 4px; text-decoration: none; }
+:host ::ng-deep .fc .fc-daygrid-day-number { color: #424242; text-decoration: none; }
+:host ::ng-deep .fc .fc-event { border-radius: 4px; cursor: pointer; padding: 2px 4px; }
+@media (max-width: 950px) {
+  .calendar-content { flex-direction: column-reverse; }
+  .calendar-grid, .task-details { width: 100%; }
+}
+@media (max-width: 600px) {
+  .page-heading { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .date-navigation { flex-wrap: wrap; gap: 4px; }
+}

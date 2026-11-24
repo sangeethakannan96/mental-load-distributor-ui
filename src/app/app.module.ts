@@ -80,6 +80,8 @@ import { ReassignDialogComponent } from './shared/reassign-dialog/reassign-dialo
 import { PostponeDialogComponent } from './shared/postpone-dialog/postpone-dialog.component';
 import { ApprovedPlanComponent } from './family/approved-plan/approved-plan.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { CalendarComponent } from './calendar/calendar.component';
 
 
 @NgModule({
@@ -109,7 +111,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     TaskReviewComponent,
     ReassignDialogComponent,
     PostponeDialogComponent,
-    ApprovedPlanComponent
+    ApprovedPlanComponent,
+    CalendarComponent
   ],
   imports: [
     BrowserModule,
@@ -140,7 +143,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     MatDividerModule,
     MatTableModule,
     MatProgressBarModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    FullCalendarModule
   ],
 
   providers: [

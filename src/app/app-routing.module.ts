@@ -20,6 +20,7 @@ import { HomeComponent } from './home/home.component';
 import { ReflectionComponent } from './reflections/reflections.component';
 import { InsightsComponent } from './insights/insights/insights.component';
 import { ApprovedPlanComponent } from './family/approved-plan/approved-plan.component';
+import { CalendarComponent } from './calendar/calendar.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent, canActivate: [AuthGuard] },
@@ -28,6 +29,7 @@ const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
   { path: 'create-task', component: CreateTaskComponent, canActivate: [AuthGuard] },
   { path: 'tasks', component: TaskListComponent, canActivate: [AuthGuard] },
+  { path: 'calendar', component: CalendarComponent, canActivate: [AuthGuard] },
   {path: 'register',component: RegisterComponent},
   {path: 'create-family',component: CreateFamilyComponent, canActivate: [AuthGuard]},
   {path: 'family', component: FamilyMembersComponent, canActivate: [AuthGuard]},
