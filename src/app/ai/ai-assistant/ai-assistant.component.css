@@ -16,6 +16,188 @@ button {
     margin-top: 20px;
 }
 
+.daily-filters {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.daily-filters mat-form-field {
+    flex: 1;
+}
+
+.daily-task-preview {
+    margin: 0 0 20px;
+    border: 1px solid #e4e4eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.daily-task-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #f7f7fa;
+}
+
+.daily-task-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.daily-task-heading span {
+    min-width: 24px;
+    padding: 2px 7px;
+    border-radius: 12px;
+    background: #6264a7;
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+}
+
+.task-state {
+    margin: 0;
+    padding: 14px 16px;
+    color: #616161;
+    font-size: 13px;
+}
+
+.task-state button {
+    margin-top: 0;
+}
+
+.error {
+    color: #a4262c;
+}
+
+.daily-task-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.daily-task-list li {
+    border-top: 1px solid #ededf2;
+}
+
+.daily-task-link {
+    display: block;
+    padding: 12px 16px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.daily-task-link:hover {
+    background: #fafafd;
+}
+
+.daily-task-link:focus-visible {
+    outline: 2px solid #6264a7;
+    outline-offset: -2px;
+}
+
+.task-title-row,
+.task-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.task-title-row strong {
+    overflow-wrap: anywhere;
+}
+
+.task-status {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: #efeff7;
+    color: #4d4f8f;
+    font-size: 12px;
+}
+
+.task-status.completed {
+    background: #edf2ef;
+    color: #3f6b4e;
+}
+
+.task-meta {
+    margin-top: 5px;
+    color: #616161;
+    font-size: 12px;
+}
+
+.weekly-filters {
+    margin-top: 20px;
+}
+
+.weekly-calendar-preview {
+    margin-bottom: 20px;
+    border: 1px solid #e4e4eb;
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+}
+
+.weekly-calendar-toolbar,
+.weekly-calendar-navigation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.weekly-calendar-toolbar {
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.weekly-calendar-toolbar button {
+    margin-top: 0;
+}
+
+.weekly-calendar-toolbar h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.weekly-calendar-preview full-calendar {
+    display: block;
+    min-width: 560px;
+}
+
+:host ::ng-deep .weekly-calendar-preview .fc {
+    --fc-border-color: #e4e4eb;
+    --fc-today-bg-color: #f1f0fa;
+    font-size: 12px;
+}
+
+:host ::ng-deep .weekly-calendar-preview .fc .fc-event {
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+
+:host ::ng-deep .weekly-calendar-preview .fc .fc-col-header-cell-cushion,
+:host ::ng-deep .weekly-calendar-preview .fc .fc-daygrid-day-number {
+    color: #424242;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .daily-filters {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .weekly-calendar-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
 
 .example-card {
 

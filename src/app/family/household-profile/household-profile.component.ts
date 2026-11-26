@@ -146,6 +146,7 @@ private afterProfileSaved(generatePlan: boolean) {
 
   this.AiService.generatehouseholdPlan(this.changeInstructions).subscribe({
     next: (response: any) => {
+      sessionStorage.setItem('suggestionReviewMode', 'household');
       sessionStorage.setItem('suggestions', JSON.stringify(response));
       this.router.navigate(['/review-suggestions']);
     },

@@ -1,4 +1,10 @@
-<h2>Review Suggested Tasks</h2>
+<h2>
+  {{
+    isWeeklyPlan
+      ? 'Review Weekly Tasks'
+      : (isDailyPlan ? 'Review Daily Tasks' : 'Review Suggested Tasks')
+  }}
+</h2>
 
 <p>{{ suggestions.length }} suggestions found</p>
 
@@ -7,12 +13,23 @@
 
 <mat-card class="refine-card">
 
-  <h3>Refine Your Household Plan</h3>
+  <h3>
+    {{
+      isWeeklyPlan
+        ? 'Refine Your Weekly Plan'
+        : (isDailyPlan ? 'Refine Your Daily Plan' : 'Refine Your Household Plan')
+    }}
+  </h3>
 
   <p>
-    Want to improve these suggestions? Tell AI what you'd like
-    to change. Your existing approved blueprint will be preserved
-    until you approve the proposed changes.
+    <ng-container *ngIf="isDailyPlan || isWeeklyPlan; else householdRefineDescription">
+      Tell AI what you would like to change before creating these tasks.
+    </ng-container>
+    <ng-template #householdRefineDescription>
+      Want to improve these suggestions? Tell AI what you'd like
+      to change. Your existing approved blueprint will be preserved
+      until you approve the proposed changes.
+    </ng-template>
   </p>
 
   <mat-form-field appearance="outline" class="full-width">
@@ -173,9 +190,16 @@
   <button
       mat-raised-button
       color="primary"
-      (click)="createTasks()">
+      (click)="createTasks()"
+      [disabled]="isApproving">
 
-      Create Selected Tasks
+      {{
+        isApproving
+          ? 'Creating...'
+          : (isWeeklyPlan
+              ? 'Create Weekly Tasks'
+              : (isDailyPlan ? 'Create Daily Tasks' : 'Create Selected Tasks'))
+      }}
 
   </button>
 

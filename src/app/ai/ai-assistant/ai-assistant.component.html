@@ -1,6 +1,9 @@
 <h2>Plan with AI</h2>
 
-<mat-tab-group animationDuration="300ms">
+<mat-tab-group
+    animationDuration="300ms"
+    [selectedIndex]="selectedTabIndex"
+    (selectedTabChange)="onTabChange($event.index)">
 
   <!-- Daily -->
   <mat-tab label="Daily">
@@ -21,6 +24,72 @@
                 the better AI can help plan
                 and distribute your family's workload.
             </p>
+
+            <div class="daily-filters">
+                <mat-form-field appearance="outline">
+                    <mat-label>Date</mat-label>
+                    <input
+                        matInput
+                        [matDatepicker]="dailyDatePicker"
+                        [(ngModel)]="selectedDate"
+                        aria-label="Planning date">
+                    <mat-datepicker-toggle
+                        matSuffix
+                        [for]="dailyDatePicker">
+                    </mat-datepicker-toggle>
+                    <mat-datepicker #dailyDatePicker></mat-datepicker>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>User</mat-label>
+                    <mat-select
+                        [(ngModel)]="selectedAssignee"
+                        [disabled]="loadingMembers || !!membersError"
+                        aria-label="Filter tasks by user">
+                        <mat-option value="">Everyone</mat-option>
+                        <mat-option *ngFor="let member of members" [value]="member.id">
+                            {{ member.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <section class="daily-task-preview" aria-labelledby="daily-tasks-heading">
+                <div class="daily-task-heading">
+                    <h3 id="daily-tasks-heading">Tasks for {{ selectedDate | date:'mediumDate' }}</h3>
+                    <span>{{ dailyTasks.length }}</span>
+                </div>
+
+                <p class="task-state" *ngIf="loadingDailyTasks">Loading tasks...</p>
+                <div class="task-state error" *ngIf="dailyTasksError" role="alert">
+                    {{ dailyTasksError }}
+                    <button mat-button color="primary" (click)="loadDailyTasks()">Retry</button>
+                </div>
+                <div class="task-state error" *ngIf="membersError" role="alert">
+                    {{ membersError }}
+                    <button mat-button color="primary" (click)="loadMembers()">Retry</button>
+                </div>
+                <p class="task-state" *ngIf="!loadingDailyTasks && !dailyTasksError && dailyTasks.length === 0">
+                    No tasks scheduled for this day.
+                </p>
+
+                <ul class="daily-task-list" *ngIf="!loadingDailyTasks && dailyTasks.length">
+                    <li *ngFor="let task of dailyTasks">
+                        <a class="daily-task-link" [routerLink]="['/tasks', task.id]">
+                            <div class="task-title-row">
+                                <strong>{{ task.title }}</strong>
+                                <span class="task-status" [class.completed]="task.status === taskStatus.Completed">
+                                    {{ statusLabel(task.status) }}
+                                </span>
+                            </div>
+                            <div class="task-meta">
+                                <span>{{ task.assignedTo?.name || 'Unassigned' }}</span>
+                                <span *ngIf="task.estimatedMinutes">{{ task.estimatedMinutes }} min</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </section>
 
             <mat-form-field
                 appearance="outline"
@@ -89,6 +158,64 @@ Describe your day in your own words...">
                 happening this week.
 
             </p>
+
+            <div class="daily-filters weekly-filters">
+                <mat-form-field appearance="outline">
+                    <mat-label>Week containing</mat-label>
+                    <input
+                        matInput
+                        [matDatepicker]="weeklyDatePicker"
+                        [ngModel]="selectedWeekDate"
+                        (ngModelChange)="setWeeklyDate($event)"
+                        aria-label="Planning week">
+                    <mat-datepicker-toggle
+                        matSuffix
+                        [for]="weeklyDatePicker">
+                    </mat-datepicker-toggle>
+                    <mat-datepicker #weeklyDatePicker></mat-datepicker>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>User</mat-label>
+                    <mat-select
+                        [value]="weeklySelectedAssignee"
+                        [disabled]="loadingMembers || !!membersError"
+                        (selectionChange)="setWeeklyAssignee($event.value)"
+                        aria-label="Filter weekly tasks by user">
+                        <mat-option value="">Everyone</mat-option>
+                        <mat-option *ngFor="let member of members" [value]="member.id">
+                            {{ member.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <section class="weekly-calendar-preview" aria-labelledby="weekly-calendar-heading">
+                <div class="weekly-calendar-toolbar">
+                    <div class="weekly-calendar-navigation">
+                        <button mat-stroked-button (click)="navigateWeeklyCalendar('today')">
+                            Today
+                        </button>
+                        <button mat-icon-button aria-label="Previous week"
+                                (click)="navigateWeeklyCalendar('prev')">
+                            <mat-icon>chevron_left</mat-icon>
+                        </button>
+                        <button mat-icon-button aria-label="Next week"
+                                (click)="navigateWeeklyCalendar('next')">
+                            <mat-icon>chevron_right</mat-icon>
+                        </button>
+                    </div>
+                    <h3 id="weekly-calendar-heading" aria-live="polite">{{ weeklyTitle }}</h3>
+                </div>
+
+                <p class="task-state" *ngIf="loadingDailyTasks">Loading tasks...</p>
+                <div class="task-state error" *ngIf="dailyTasksError" role="alert">
+                    {{ dailyTasksError }}
+                    <button mat-button color="primary" (click)="loadDailyTasks()">Retry</button>
+                </div>
+
+                <full-calendar #weeklyCalendar [options]="weeklyCalendarOptions"></full-calendar>
+            </section>
 
             <mat-form-field
                 appearance="outline"

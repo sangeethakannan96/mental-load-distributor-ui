@@ -2,6 +2,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SuggestedTask } from '../models/suggested-task';
 
+export interface GenerateDailyPlanRequest {
+  prompt: string;
+  planDate: string | null;
+}
+
+export interface GenerateWeeklyPlanRequest {
+  prompt: string;
+  weekStartDate: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -39,30 +49,26 @@ generateEventPlan(prompt: string) {
 }
 
 
-generateDailyPlan(prompt: string) {
+generateDailyPlan(request: GenerateDailyPlanRequest) {
 
   return this.http.post<SuggestedTask[]>(
 
     `${this.apiUrl}/generate-daily-plan`,
 
-    {
-      prompt: prompt
-    }
+    request
 
   );
 
 }
 
 
-generateWeeklyPlan(prompt: string) {
+generateWeeklyPlan(request: GenerateWeeklyPlanRequest) {
 
   return this.http.post<SuggestedTask[]>(
 
     `${this.apiUrl}/generate-weekly-plan`,
 
-    {
-      prompt: prompt
-    }
+    request
 
   );
 
@@ -83,6 +89,15 @@ approveSuggestions(suggestions: SuggestedTask[]) {
 
   return this.http.post(
     `${this.apiUrl}/approve-suggestions`,
+    {
+      suggestions
+    }
+  );
+}
+
+approveAdhocSuggestions(suggestions: SuggestedTask[]) {
+  return this.http.post(
+    `${this.apiUrl}/approve-adhoc-suggestions`,
     {
       suggestions
     }

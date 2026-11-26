@@ -13,9 +13,12 @@ export class ReviewSuggestionsComponent implements OnInit {
 
 
   suggestions: SuggestedTask[] = [];
-selectedSuggestions: SuggestedTask[] = [];
-refinementInstructions = '';
-isRefining = false;
+  selectedSuggestions: SuggestedTask[] = [];
+  refinementInstructions = '';
+  isRefining = false;
+  isDailyPlan = false;
+  isWeeklyPlan = false;
+  isApproving = false;
 
 constructor(
   private aiService: AiService,
@@ -25,6 +28,10 @@ constructor(
 
 
   ngOnInit() {
+
+  const reviewMode = sessionStorage.getItem('suggestionReviewMode');
+  this.isDailyPlan = reviewMode === 'daily';
+  this.isWeeklyPlan = reviewMode === 'weekly';
 
   const stored =
     sessionStorage.getItem(
@@ -46,6 +53,10 @@ constructor(
 
 createTasks() {
 
+  if (this.isApproving) {
+    return;
+  }
+
   const selected =
     this.suggestions
       .filter(s => s.selected)
@@ -66,22 +77,48 @@ createTasks() {
     return;
   }
 
-  this.aiService
-    .approveSuggestions(selected)
-    .subscribe(() => {
+  this.isApproving = true;
+  const isAdhocPlan = this.isDailyPlan || this.isWeeklyPlan;
+  const approval = isAdhocPlan
+    ? this.aiService.approveAdhocSuggestions(selected)
+    : this.aiService.approveSuggestions(selected);
 
+  approval.subscribe({
+    next: () => {
       this.notificationService.success(
-        'Household plan approved successfully!'
+        isAdhocPlan
+          ? `${this.isWeeklyPlan ? 'Weekly' : 'Daily'} plan tasks created successfully!`
+          : 'Household plan approved successfully!'
       );
 
       sessionStorage.removeItem(
         'suggestions'
       );
+      sessionStorage.removeItem('suggestionReviewMode');
 
-      this.router.navigate([
-        '/approved-plan'
-      ]);
-    });
+      if (isAdhocPlan) {
+        const planDate = sessionStorage.getItem('suggestionPlanDate');
+        sessionStorage.removeItem('suggestionPlanDate');
+        const tab = this.isWeeklyPlan ? 'weekly' : 'daily';
+        this.router.navigate(
+          ['/ai-assistant'],
+          { queryParams: planDate ? { tab, date: planDate } : { tab } }
+        );
+        return;
+      }
+
+      sessionStorage.removeItem('suggestionPlanDate');
+      this.router.navigate(['/approved-plan']);
+    },
+    error: () => {
+      this.isApproving = false;
+      this.notificationService.error(
+        isAdhocPlan
+          ? `Unable to create the selected ${this.isWeeklyPlan ? 'weekly' : 'daily'} tasks. Please try again.`
+          : 'Unable to approve the household plan. Please try again.'
+      );
+    }
+  });
 }
 
 
