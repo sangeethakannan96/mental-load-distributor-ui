@@ -16,6 +16,8 @@ describe('AiAssistantComponent', () => {
   let fixture: ComponentFixture<AiAssistantComponent>;
   let generateDailyPlan: jasmine.Spy;
   let generateWeeklyPlan: jasmine.Spy;
+  let generateMonthlyPlan: jasmine.Spy;
+  let generateEventPlan: jasmine.Spy;
 
   const tasks = [
     {
@@ -23,21 +25,32 @@ describe('AiAssistantComponent', () => {
       title: 'Alex task',
       dueDate: '2026-11-26T00:00:00Z',
       assignedTo: { id: 'alex', name: 'Alex' },
-      status: TaskStatus.Pending
+      status: TaskStatus.Pending,
+      recurrence: 'Weekly'
     },
     {
       id: '2',
       title: 'Sam task',
       dueDate: '2026-11-26',
       assignedTo: { id: 'sam', name: 'Sam' },
-      status: TaskStatus.Completed
+      status: TaskStatus.Completed,
+      recurrence: 'Daily'
     },
     {
       id: '3',
       title: 'Tomorrow task',
       dueDate: '2026-11-27',
       assignedTo: { id: 'alex', name: 'Alex' },
-      status: TaskStatus.Pending
+      status: TaskStatus.Pending,
+      recurrence: 3
+    },
+    {
+      id: '4',
+      title: 'Anniversary dinner',
+      dueDate: '2026-11-30',
+      assignedTo: { id: 'alex', name: 'Alex' },
+      status: TaskStatus.Pending,
+      recurrence: 'None'
     }
   ];
 
@@ -52,6 +65,10 @@ describe('AiAssistantComponent', () => {
             generateDailyPlan: generateDailyPlan = jasmine.createSpy('generateDailyPlan')
               .and.returnValue(of([])),
             generateWeeklyPlan: generateWeeklyPlan = jasmine.createSpy('generateWeeklyPlan')
+              .and.returnValue(of([])),
+            generateMonthlyPlan: generateMonthlyPlan = jasmine.createSpy('generateMonthlyPlan')
+              .and.returnValue(of([])),
+            generateEventPlan: generateEventPlan = jasmine.createSpy('generateEventPlan')
               .and.returnValue(of([]))
           }
         },
@@ -116,5 +133,45 @@ describe('AiAssistantComponent', () => {
       prompt: 'Reschedule household tasks',
       weekStartDate: '2026-11-23'
     });
+  });
+
+  it('sends the first day of the selected month to generate monthly suggestions', () => {
+    component.monthlyPrompt = '  Plan household maintenance  ';
+    component.selectedMonthDate = new Date(2026, 10, 26);
+
+    component.generateMonthlyPlan();
+
+    expect(generateMonthlyPlan).toHaveBeenCalledWith({
+      prompt: 'Plan household maintenance',
+      monthStartDate: '2026-11-01'
+    });
+  });
+
+  it('shows only weekly recurring tasks in the weekly calendar', () => {
+    const events = component.weeklyCalendarOptions.events as any[];
+
+    expect(events.map(event => event.id)).toEqual(['1']);
+  });
+
+  it('shows only monthly recurring tasks in the monthly calendar', () => {
+    const events = component.monthlyCalendarOptions.events as any[];
+
+    expect(events.map(event => event.id)).toEqual(['3']);
+  });
+
+  it('sends a trimmed prompt to generate event suggestions', () => {
+    component.prompt = '  Prepare for an anniversary dinner  ';
+
+    component.generateEventPlan();
+
+    expect(generateEventPlan).toHaveBeenCalledWith({
+      prompt: 'Prepare for an anniversary dinner'
+    });
+  });
+
+  it('shows only non-recurring event tasks in the event calendar', () => {
+    const events = component.eventCalendarOptions.events as any[];
+
+    expect(events.map(event => event.id)).toEqual(['4']);
   });
 });

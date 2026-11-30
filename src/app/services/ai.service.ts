@@ -12,6 +12,15 @@ export interface GenerateWeeklyPlanRequest {
   weekStartDate: string | null;
 }
 
+export interface GenerateMonthlyPlanRequest {
+  prompt: string;
+  monthStartDate: string | null;
+}
+
+export interface GenerateTaskSuggestionsRequest {
+  prompt: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -34,15 +43,13 @@ generatehouseholdPlan(changeInstructions: string) {
   );
 }
 
-generateEventPlan(prompt: string) {
+generateEventPlan(request: GenerateTaskSuggestionsRequest) {
 
   return this.http.post<SuggestedTask[]>(
 
     `${this.apiUrl}/generate-event-plan`,
 
-    {
-      prompt: prompt
-    }
+    request
 
   );
 
@@ -74,13 +81,11 @@ generateWeeklyPlan(request: GenerateWeeklyPlanRequest) {
 
 }
 
-generateMonthlyPlan(prompt: string) {
+generateMonthlyPlan(request: GenerateMonthlyPlanRequest) {
 
   return this.http.post<SuggestedTask[]>(
     `${this.apiUrl}/generate-monthly-plan`,
-    {
-      prompt: prompt
-    }
+    request
   );
 
 }

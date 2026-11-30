@@ -21,6 +21,7 @@ interface DailyTask {
   estimatedMinutes?: number;
   assignedTo?: FamilyMember | null;
   status: TaskStatus;
+  recurrence?: string | number | null;
 }
 
 @Component({
@@ -30,6 +31,8 @@ interface DailyTask {
 })
 export class AiAssistantComponent implements OnInit {
   @ViewChild('weeklyCalendar') weeklyCalendar?: FullCalendarComponent;
+  @ViewChild('monthlyCalendar') monthlyCalendar?: FullCalendarComponent;
+  @ViewChild('eventCalendar') eventCalendar?: FullCalendarComponent;
 
   prompt = '';
 
@@ -43,8 +46,14 @@ export class AiAssistantComponent implements OnInit {
   selectedAssignee = '';
   selectedTabIndex = 0;
   selectedWeekDate: Date | null = new Date();
+  selectedMonthDate: Date | null = new Date();
+  selectedEventDate: Date | null = new Date();
   weeklySelectedAssignee = '';
+  monthlySelectedAssignee = '';
+  eventSelectedAssignee = '';
   weeklyTitle = '';
+  monthlyTitle = '';
+  eventTitle = '';
   tasks: DailyTask[] = [];
   members: FamilyMember[] = [];
   loadingDailyTasks = false;
@@ -75,6 +84,54 @@ export class AiAssistantComponent implements OnInit {
     },
     events: []
   };
+  monthlyCalendarOptions: CalendarOptions = {
+    plugins: [dayGridPlugin],
+    initialView: 'dayGridMonth',
+    headerToolbar: false,
+    height: 'auto',
+    firstDay: 1,
+    dayMaxEvents: false,
+    editable: false,
+    datesSet: info => {
+      Promise.resolve().then(() => {
+        this.monthlyTitle = info.view.title;
+        this.selectedMonthDate = new Date(
+          info.view.currentStart.getFullYear(),
+          info.view.currentStart.getMonth(),
+          info.view.currentStart.getDate()
+        );
+      });
+    },
+    eventClick: info => {
+      const task = info.event.extendedProps['task'] as DailyTask;
+      this.router.navigate(['/tasks', task.id]);
+    },
+    events: []
+  };
+  eventCalendarOptions: CalendarOptions = {
+    plugins: [dayGridPlugin],
+    initialView: 'dayGridMonth',
+    headerToolbar: false,
+    height: 'auto',
+    firstDay: 1,
+    dayMaxEvents: false,
+    editable: false,
+    datesSet: info => {
+      Promise.resolve().then(() => {
+        this.eventTitle = info.view.title;
+        this.selectedEventDate = new Date(
+          info.view.currentStart.getFullYear(),
+          info.view.currentStart.getMonth(),
+          info.view.currentStart.getDate()
+        );
+      });
+    },
+    eventClick: info => {
+      const task = info.event.extendedProps['task'] as DailyTask;
+      this.router.navigate(['/tasks', task.id]);
+    },
+    events: []
+  };
 
   constructor(
     private aiService: AiService,
@@ -86,8 +143,9 @@ export class AiAssistantComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    const tab = this.route.snapshot.queryParamMap.get('tab');
     this.selectedTabIndex =
-      this.route.snapshot.queryParamMap.get('tab') === 'weekly' ? 1 : 0;
+      tab === 'weekly' ? 1 : tab === 'monthly' ? 2 : tab === 'events' ? 3 : 0;
     const planDate = this.route.snapshot.queryParamMap.get('date');
     if (planDate && /^\d{4}-\d{2}-\d{2}$/.test(planDate)) {
       const parsedDate = new Date(`${planDate}T00:00:00`);
@@ -97,6 +155,12 @@ export class AiAssistantComponent implements OnInit {
           this.selectedWeekDate = parsedDate;
           this.weeklyCalendarOptions = {
             ...this.weeklyCalendarOptions,
+            initialDate: parsedDate
+          };
+        } else if (this.selectedTabIndex === 2) {
+          this.selectedMonthDate = parsedDate;
+          this.monthlyCalendarOptions = {
+            ...this.monthlyCalendarOptions,
             initialDate: parsedDate
           };
         }
@@ -114,7 +178,7 @@ export class AiAssistantComponent implements OnInit {
       next: (tasks: DailyTask[]) => {
         this.tasks = tasks;
         this.loadingDailyTasks = false;
-        this.updateWeeklyEvents();
+        this.updatePlanEvents();
       },
       error: () => {
         this.loadingDailyTasks = false;
@@ -171,6 +235,22 @@ export class AiAssistantComponent implements OnInit {
           api.updateSize();
         }
       });
+    } else if (index === 2) {
+      Promise.resolve().then(() => {
+        const api = this.monthlyCalendar?.getApi();
+        if (api && this.selectedMonthDate) {
+          api.gotoDate(this.selectedMonthDate);
+          api.updateSize();
+        }
+      });
+    } else if (index === 3) {
+      Promise.resolve().then(() => {
+        const api = this.eventCalendar?.getApi();
+        if (api && this.selectedEventDate) {
+          api.gotoDate(this.selectedEventDate);
+          api.updateSize();
+        }
+      });
     }
   }
 
@@ -186,8 +266,40 @@ export class AiAssistantComponent implements OnInit {
     this.updateWeeklyEvents();
   }
 
+  setMonthlyDate(date: Date | null): void {
+    this.selectedMonthDate = date;
+    if (date) {
+      this.monthlyCalendar?.getApi().gotoDate(date);
+    }
+  }
+
+  setMonthlyAssignee(assigneeId: string): void {
+    this.monthlySelectedAssignee = assigneeId;
+    this.updateMonthlyEvents();
+  }
+
+  setEventDate(date: Date | null): void {
+    this.selectedEventDate = date;
+    if (date) {
+      this.eventCalendar?.getApi().gotoDate(date);
+    }
+  }
+
+  setEventAssignee(assigneeId: string): void {
+    this.eventSelectedAssignee = assigneeId;
+    this.updateEventEvents();
+  }
+
   navigateWeeklyCalendar(action: 'prev' | 'next' | 'today'): void {
     this.weeklyCalendar?.getApi()[action]();
+  }
+
+  navigateMonthlyCalendar(action: 'prev' | 'next' | 'today'): void {
+    this.monthlyCalendar?.getApi()[action]();
+  }
+
+  navigateEventCalendar(action: 'prev' | 'next' | 'today'): void {
+    this.eventCalendar?.getApi()[action]();
   }
 
   generateDailyPlan() {
@@ -301,12 +413,19 @@ generateMonthlyPlan() {
   }
 
   this.aiService
-    .generateMonthlyPlan(this.monthlyPrompt)
+    .generateMonthlyPlan({
+      prompt: this.monthlyPrompt.trim(),
+      monthStartDate: this.toDateKey(this.monthStart(this.selectedMonthDate)) || null
+    })
     .subscribe({
 
       next: (suggestions) => {
 
-        sessionStorage.setItem('suggestionReviewMode', 'household');
+        sessionStorage.setItem('suggestionReviewMode', 'monthly');
+        sessionStorage.setItem(
+          'suggestionPlanDate',
+          this.toDateKey(this.monthStart(this.selectedMonthDate))
+        );
         sessionStorage.setItem(
           'suggestions',
           JSON.stringify(suggestions)
@@ -342,12 +461,15 @@ generateMonthlyPlan() {
     }
 
     this.aiService
-      .generateEventPlan(this.prompt)
+      .generateEventPlan({
+        prompt: this.prompt.trim()
+      })
       .subscribe({
 
         next: (suggestions) => {
 
-          sessionStorage.setItem('suggestionReviewMode', 'household');
+          sessionStorage.setItem('suggestionReviewMode', 'event');
+          sessionStorage.removeItem('suggestionPlanDate');
           sessionStorage.setItem(
             'suggestions',
             JSON.stringify(suggestions)
@@ -390,9 +512,46 @@ generateMonthlyPlan() {
     return result;
   }
 
+  private monthStart(date: Date | null): Date | null {
+    if (!date) return null;
+
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+
+  private updatePlanEvents(): void {
+    this.updateWeeklyEvents();
+    this.updateMonthlyEvents();
+    this.updateEventEvents();
+  }
+
   private updateWeeklyEvents(): void {
-    const events: EventInput[] = this.tasks
+    this.weeklyCalendarOptions = {
+      ...this.weeklyCalendarOptions,
+      events: this.planEvents('Weekly', this.weeklySelectedAssignee)
+    };
+  }
+
+  private updateMonthlyEvents(): void {
+    this.monthlyCalendarOptions = {
+      ...this.monthlyCalendarOptions,
+      events: this.planEvents('Monthly', this.monthlySelectedAssignee)
+    };
+  }
+
+  private updateEventEvents(): void {
+    this.eventCalendarOptions = {
+      ...this.eventCalendarOptions,
+      events: this.planEvents('None', this.eventSelectedAssignee)
+    };
+  }
+
+  private planEvents(
+    recurrence: 'None' | 'Weekly' | 'Monthly',
+    assigneeId: string
+  ): EventInput[] {
+    return this.tasks
       .filter(task => {
+        if (!this.isRecurrence(task.recurrence, recurrence)) return false;
         if (!task.dueDate) return false;
         const date = task.dueDate.substring(0, 10);
         const parsed = new Date(`${date}T00:00:00Z`);
@@ -401,8 +560,7 @@ generateMonthlyPlan() {
             parsed.toISOString().substring(0, 10) !== date) {
           return false;
         }
-        return !this.weeklySelectedAssignee ||
-          task.assignedTo?.id === this.weeklySelectedAssignee;
+        return !assigneeId || task.assignedTo?.id === assigneeId;
       })
       .map(task => {
         const date = task.dueDate!.substring(0, 10);
@@ -417,11 +575,17 @@ generateMonthlyPlan() {
           extendedProps: { task }
         };
       });
+  }
 
-    this.weeklyCalendarOptions = {
-      ...this.weeklyCalendarOptions,
-      events
-    };
+  private isRecurrence(
+    value: string | number | null | undefined,
+    expected: 'None' | 'Weekly' | 'Monthly'
+  ): boolean {
+    if (typeof value === 'number') {
+      return value === (expected === 'None' ? 0 : expected === 'Weekly' ? 2 : 3);
+    }
+
+    return value?.toLowerCase() === expected.toLowerCase();
   }
 
 }

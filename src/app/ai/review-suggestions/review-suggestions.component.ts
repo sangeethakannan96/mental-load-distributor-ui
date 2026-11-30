@@ -18,6 +18,8 @@ export class ReviewSuggestionsComponent implements OnInit {
   isRefining = false;
   isDailyPlan = false;
   isWeeklyPlan = false;
+  isMonthlyPlan = false;
+  isEventPlan = false;
   isApproving = false;
 
 constructor(
@@ -32,6 +34,8 @@ constructor(
   const reviewMode = sessionStorage.getItem('suggestionReviewMode');
   this.isDailyPlan = reviewMode === 'daily';
   this.isWeeklyPlan = reviewMode === 'weekly';
+  this.isMonthlyPlan = reviewMode === 'monthly';
+  this.isEventPlan = reviewMode === 'event';
 
   const stored =
     sessionStorage.getItem(
@@ -78,7 +82,8 @@ createTasks() {
   }
 
   this.isApproving = true;
-  const isAdhocPlan = this.isDailyPlan || this.isWeeklyPlan;
+  const isAdhocPlan =
+    this.isDailyPlan || this.isWeeklyPlan || this.isMonthlyPlan || this.isEventPlan;
   const approval = isAdhocPlan
     ? this.aiService.approveAdhocSuggestions(selected)
     : this.aiService.approveSuggestions(selected);
@@ -87,7 +92,7 @@ createTasks() {
     next: () => {
       this.notificationService.success(
         isAdhocPlan
-          ? `${this.isWeeklyPlan ? 'Weekly' : 'Daily'} plan tasks created successfully!`
+          ? `${this.planName} plan tasks created successfully!`
           : 'Household plan approved successfully!'
       );
 
@@ -99,7 +104,13 @@ createTasks() {
       if (isAdhocPlan) {
         const planDate = sessionStorage.getItem('suggestionPlanDate');
         sessionStorage.removeItem('suggestionPlanDate');
-        const tab = this.isWeeklyPlan ? 'weekly' : 'daily';
+        const tab = this.isEventPlan
+          ? 'events'
+          : this.isWeeklyPlan
+            ? 'weekly'
+            : this.isMonthlyPlan
+              ? 'monthly'
+              : 'daily';
         this.router.navigate(
           ['/ai-assistant'],
           { queryParams: planDate ? { tab, date: planDate } : { tab } }
@@ -114,7 +125,7 @@ createTasks() {
       this.isApproving = false;
       this.notificationService.error(
         isAdhocPlan
-          ? `Unable to create the selected ${this.isWeeklyPlan ? 'weekly' : 'daily'} tasks. Please try again.`
+          ? `Unable to create the selected ${this.planName.toLowerCase()} tasks. Please try again.`
           : 'Unable to approve the household plan. Please try again.'
       );
     }
@@ -188,7 +199,12 @@ refineSuggestions() {
 }
 
 
-
+get planName(): string {
+  if (this.isEventPlan) return 'Event';
+  if (this.isMonthlyPlan) return 'Monthly';
+  if (this.isWeeklyPlan) return 'Weekly';
+  return 'Daily';
+}
 
 private formatDate(date: any): string | null {
 

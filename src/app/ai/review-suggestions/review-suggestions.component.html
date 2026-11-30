@@ -1,8 +1,12 @@
 <h2>
   {{
-    isWeeklyPlan
-      ? 'Review Weekly Tasks'
-      : (isDailyPlan ? 'Review Daily Tasks' : 'Review Suggested Tasks')
+    isEventPlan
+      ? 'Review Event Tasks'
+      : (isMonthlyPlan
+        ? 'Review Monthly Tasks'
+        : (isWeeklyPlan
+          ? 'Review Weekly Tasks'
+          : (isDailyPlan ? 'Review Daily Tasks' : 'Review Suggested Tasks')))
   }}
 </h2>
 
@@ -15,15 +19,19 @@
 
   <h3>
     {{
-      isWeeklyPlan
-        ? 'Refine Your Weekly Plan'
-        : (isDailyPlan ? 'Refine Your Daily Plan' : 'Refine Your Household Plan')
+      isEventPlan
+        ? 'Refine Your Event Plan'
+        : (isMonthlyPlan
+          ? 'Refine Your Monthly Plan'
+          : (isWeeklyPlan
+            ? 'Refine Your Weekly Plan'
+            : (isDailyPlan ? 'Refine Your Daily Plan' : 'Refine Your Household Plan')))
     }}
   </h3>
 
   <p>
-    <ng-container *ngIf="isDailyPlan || isWeeklyPlan; else householdRefineDescription">
-      Tell AI what you would like to change before creating these tasks.
+    <ng-container *ngIf="isDailyPlan || isWeeklyPlan || isMonthlyPlan || isEventPlan; else householdRefineDescription">
+      Tell AI what you would like to change before creating or rescheduling these tasks.
     </ng-container>
     <ng-template #householdRefineDescription>
       Want to improve these suggestions? Tell AI what you'd like
@@ -196,9 +204,13 @@
       {{
         isApproving
           ? 'Creating...'
-          : (isWeeklyPlan
-              ? 'Create Weekly Tasks'
-              : (isDailyPlan ? 'Create Daily Tasks' : 'Create Selected Tasks'))
+          : (isEventPlan
+              ? 'Create or Reschedule Event Tasks'
+              : (isMonthlyPlan
+                ? 'Create Monthly Tasks'
+                : (isWeeklyPlan
+                  ? 'Create Weekly Tasks'
+                  : (isDailyPlan ? 'Create Daily Tasks' : 'Create Selected Tasks'))))
       }}
 
   </button>

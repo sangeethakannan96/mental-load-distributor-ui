@@ -299,6 +299,64 @@ I'd like to meal prep on Sunday.">
                 or anything else happening this month.
             </p>
 
+            <div class="daily-filters weekly-filters">
+                <mat-form-field appearance="outline">
+                    <mat-label>Month containing</mat-label>
+                    <input
+                        matInput
+                        [matDatepicker]="monthlyDatePicker"
+                        [ngModel]="selectedMonthDate"
+                        (ngModelChange)="setMonthlyDate($event)"
+                        aria-label="Planning month">
+                    <mat-datepicker-toggle
+                        matSuffix
+                        [for]="monthlyDatePicker">
+                    </mat-datepicker-toggle>
+                    <mat-datepicker #monthlyDatePicker></mat-datepicker>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>User</mat-label>
+                    <mat-select
+                        [value]="monthlySelectedAssignee"
+                        [disabled]="loadingMembers || !!membersError"
+                        (selectionChange)="setMonthlyAssignee($event.value)"
+                        aria-label="Filter monthly tasks by user">
+                        <mat-option value="">Everyone</mat-option>
+                        <mat-option *ngFor="let member of members" [value]="member.id">
+                            {{ member.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <section class="weekly-calendar-preview" aria-labelledby="monthly-calendar-heading">
+                <div class="weekly-calendar-toolbar">
+                    <div class="weekly-calendar-navigation">
+                        <button mat-stroked-button (click)="navigateMonthlyCalendar('today')">
+                            Today
+                        </button>
+                        <button mat-icon-button aria-label="Previous month"
+                                (click)="navigateMonthlyCalendar('prev')">
+                            <mat-icon>chevron_left</mat-icon>
+                        </button>
+                        <button mat-icon-button aria-label="Next month"
+                                (click)="navigateMonthlyCalendar('next')">
+                            <mat-icon>chevron_right</mat-icon>
+                        </button>
+                    </div>
+                    <h3 id="monthly-calendar-heading" aria-live="polite">{{ monthlyTitle }}</h3>
+                </div>
+
+                <p class="task-state" *ngIf="loadingDailyTasks">Loading tasks...</p>
+                <div class="task-state error" *ngIf="dailyTasksError" role="alert">
+                    {{ dailyTasksError }}
+                    <button mat-button color="primary" (click)="loadDailyTasks()">Retry</button>
+                </div>
+
+                <full-calendar #monthlyCalendar [options]="monthlyCalendarOptions"></full-calendar>
+            </section>
+
             <mat-form-field
                 appearance="outline"
                 class="full-width">
@@ -376,6 +434,64 @@ The annual health check-up is due.">
           Describe an event and let AI create a plan.
         </p>
 
+        <div class="daily-filters weekly-filters">
+          <mat-form-field appearance="outline">
+            <mat-label>Month containing</mat-label>
+            <input
+              matInput
+              [matDatepicker]="eventDatePicker"
+              [ngModel]="selectedEventDate"
+              (ngModelChange)="setEventDate($event)"
+              aria-label="Planning month for events">
+            <mat-datepicker-toggle
+              matSuffix
+              [for]="eventDatePicker">
+            </mat-datepicker-toggle>
+            <mat-datepicker #eventDatePicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>User</mat-label>
+            <mat-select
+              [value]="eventSelectedAssignee"
+              [disabled]="loadingMembers || !!membersError"
+              (selectionChange)="setEventAssignee($event.value)"
+              aria-label="Filter event tasks by user">
+              <mat-option value="">Everyone</mat-option>
+              <mat-option *ngFor="let member of members" [value]="member.id">
+                {{ member.name }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <section class="weekly-calendar-preview" aria-labelledby="event-calendar-heading">
+          <div class="weekly-calendar-toolbar">
+            <div class="weekly-calendar-navigation">
+              <button mat-stroked-button (click)="navigateEventCalendar('today')">
+                Today
+              </button>
+              <button mat-icon-button aria-label="Previous month"
+                      (click)="navigateEventCalendar('prev')">
+                <mat-icon>chevron_left</mat-icon>
+              </button>
+              <button mat-icon-button aria-label="Next month"
+                      (click)="navigateEventCalendar('next')">
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+            </div>
+            <h3 id="event-calendar-heading" aria-live="polite">{{ eventTitle }}</h3>
+          </div>
+
+          <p class="task-state" *ngIf="loadingDailyTasks">Loading tasks...</p>
+          <div class="task-state error" *ngIf="dailyTasksError" role="alert">
+            {{ dailyTasksError }}
+            <button mat-button color="primary" (click)="loadDailyTasks()">Retry</button>
+          </div>
+
+          <full-calendar #eventCalendar [options]="eventCalendarOptions"></full-calendar>
+        </section>
+
         <mat-form-field appearance="outline" class="full-width">
 
           <mat-label>
@@ -385,7 +501,16 @@ The annual health check-up is due.">
           <textarea
             matInput
             rows="8"
-            [(ngModel)]="prompt">
+            [(ngModel)]="prompt"
+            placeholder="For example...
+
+Prepare for my daughter's birthday on December 15.
+
+Plan our wedding anniversary dinner and gift.
+
+Create a checklist for our housewarming event.
+
+Reschedule existing tasks around the family celebration.">
           </textarea>
 
         </mat-form-field>
